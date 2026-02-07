@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Be My Valentine?</title>
+	<style>
+		:root{
+			--bg1:#ffd1dc;
+			--bg2:#ffe6ee;
+			--accent:#ff4d79;
+			--accent2:#ff7aa2;
+			--text:#4a0f23;
+			--white: rgba(255,255,255,.92);
+			--shadow: 0 18px 50px rgba(255, 77, 121, .22);
+		}
+		*{ box-sizing:border-box; }
+		html, body { height:100%; }
+		body{
+			margin:0;
+			font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+			color:var(--text);
+			background:
+				radial-gradient(900px 500px at 20% 20%, rgba(255,255,255,.75), transparent 60%),
+				radial-gradient(900px 500px at 80% 30%, rgba(255,255,255,.55), transparent 65%),
+				linear-gradient(135deg, var(--bg1), var(--bg2));
+			overflow:hidden;
+		}
+
+		.hearts{
+			position:fixed;
+			inset:0;
+			pointer-events:none;
+			opacity:.9;
+			filter: drop-shadow(0 8px 16px rgba(255, 77, 121, .18));
+		}
+		.heart{
+			position:absolute;
+			width:18px;
+			height:18px;
+			transform: rotate(45deg);
+			background: rgba(255, 77, 121, .28);
+			border-radius: 4px;
+			animation: floatUp linear infinite;
+		}
+		.heart:before, .heart:after{
+			content:"";
+			position:absolute;
+			width:18px;
+			height:18px;
+			background: inherit;
+			border-radius: 50%;
+		}
+		.heart:before{ left:-9px; top:0; }
+		.heart:after{ left:0; top:-9px; }
+
+		@keyframes floatUp{
+			from{ transform: translateY(20vh) rotate(45deg); opacity:0; }
+			10%{ opacity:1; }
+			to{ transform: translateY(-130vh) rotate(45deg); opacity:0; }
+		}
+
+		.screen{
+			position:fixed;
+			inset:0;
+			display:flex;
+			align-items:center;
+			justify-content:center;
+			padding: 24px;
+		}
+		.card{
+			width:min(720px, 100%);
+			background: var(--white);
+			border: 1px solid rgba(255, 77, 121, .18);
+			border-radius: 26px;
+			box-shadow: var(--shadow);
+			padding: clamp(22px, 4vw, 40px);
+			backdrop-filter: blur(8px);
+		}
+
+		h1{
+			margin:0;
+			font-size: clamp(28px, 3.4vw, 44px);
+			line-height: 1.1;
+			letter-spacing: -0.02em;
+			text-align:center;
+		}
+		.subtitle{
+			margin: 14px 0 0;
+			text-align:center;
+			font-size: 15px;
+			opacity:.75;
+		}
+
+		.actions{
+			margin-top: 24px;
+			display:flex;
+			gap: 14px;
+			justify-content:center;
+			flex-wrap:wrap;
+		}
+
+		button{
+			border:0;
+			padding: 14px 18px;
+			border-radius: 999px;
+			font-size: 16px;
+			font-weight: 700;
+			letter-spacing: .2px;
+			cursor:pointer;
+			transition: transform .15s ease, box-shadow .2s ease, filter .2s ease;
+			user-select:none;
+			-webkit-tap-highlight-color: transparent;
+		}
+		button:active{ transform: translateY(1px) scale(.99); }
+
+		.btn-yes{
+			background: linear-gradient(180deg, var(--accent), #ff2f62);
+			color: white;
+			box-shadow: 0 14px 32px rgba(255, 47, 98, .28);
+		}
+		.btn-yes:hover{ filter: brightness(1.03); transform: translateY(-1px); }
+
+		/* IMPORTANT: position fixed to viewport */
+		.btn-no{
+			position: fixed;
+			left: 50%;
+			top: 58%;
+			transform: translate(-50%, -50%);
+			background: linear-gradient(180deg, #ffffff, #ffe8ef);
+			color: #8a1434;
+			border: 1px solid rgba(255, 77, 121, .25);
+			box-shadow: 0 14px 32px rgba(74, 15, 35, .10);
+			z-index: 50;
+			touch-action: manipulation;
+		}
+		.btn-no:hover{
+			transform: translate(-50%, -50%) scale(1.02);
+		}
+		.btn-no.moving{
+			transition: left .08s ease-out, top .08s ease-out, transform .12s ease;
+		}
+
+		#successScreen{ display:none; }
+		.successTitle{
+			text-align:center;
+			font-size: clamp(28px, 3.2vw, 42px);
+			margin:0;
+		}
+		.successSub{
+			text-align:center;
+			margin: 10px 0 0;
+			font-size: 16px;
+			opacity: .82;
+		}
+		.miniHeart{
+			margin: 18px auto 0;
+			width: 68px;
+			height: 68px;
+			position: relative;
+			transform: rotate(45deg);
+			background: linear-gradient(180deg, var(--accent2), var(--accent));
+			border-radius: 14px;
+			box-shadow: 0 16px 40px rgba(255, 77, 121, .35);
+			animation: pop 1.2s ease-in-out infinite;
+		}
+		.miniHeart:before, .miniHeart:after{
+			content:"";
+			position:absolute;
+			width: 68px;
+			height: 68px;
+			background: inherit;
+			border-radius: 50%;
+		}
+		.miniHeart:before{ left: -34px; top: 0; }
+		.miniHeart:after{ left: 0; top: -34px; }
+		@keyframes pop{
+			0%, 100%{ transform: rotate(45deg) scale(1); }
+			50%{ transform: rotate(45deg) scale(1.08); }
+		}
+
+		.confetti{
+			position:fixed;
+			inset:0;
+			pointer-events:none;
+			overflow:hidden;
+			z-index: 80;
+			display:none;
+		}
+		.confetti i{
+			position:absolute;
+			top:-12px;
+			width:10px;
+			height:16px;
+			border-radius: 3px;
+			opacity:.95;
+			animation: fall linear forwards;
+		}
+		@keyframes fall{
+			to{
+				transform: translateY(110vh) rotate(540deg);
+				opacity: 0.95;
+			}
+		}
+
+		@media (max-width: 520px){
+			.actions{ gap: 12px; }
+			button{ width: min(320px, 92vw); }
+			.btn-no{ max-width: 92vw; }
+		}
+	</style>
+</head>
+<body>
+	<div class="hearts" aria-hidden="true" id="bgHearts"></div>
+	<div class="confetti" aria-hidden="true" id="confetti"></div>
+
+	<section class="screen" id="mainScreen">
+		<div class="card">
+			<h1 id="questionHeading">Sandhya will you be my Valentine? ❤️</h1>
+			<p class="subtitle">If you want a different name, use <strong>?name=YourName</strong></p>
+
+			<div class="actions">
+				<button class="btn-yes" id="yesBtn" type="button">Yes 💖</button>
+				<button class="btn-no" id="noBtn" type="button" aria-label="No button">No 💔</button>
+			</div>
+		</div>
+	</section>
+
+	<section class="screen" id="successScreen" aria-live="polite">
+		<div class="card">
+			<h2 class="successTitle">Yay! You just made me the happiest person 💕</h2>
+			<div class="miniHeart" aria-hidden="true"></div>
+			<p class="successSub">Happy Valentine’s Day ❤️</p>
+		</div>
+	</section>
+
+	<script>
+		// Optional: allow overriding the name via URL (?name=...)
+		const heading = document.getElementById('questionHeading');
+		const params = new URLSearchParams(location.search);
+		const name = (params.get('name') || '').trim();
+		if (name) heading.textContent = `${name} will you be my Valentine? ❤️`;
+		else heading.textContent = `Will you be my Valentine? ❤️`;
+
+		// floating hearts
+		const bgHearts = document.getElementById('bgHearts');
+		function makeBgHearts(){
+			bgHearts.innerHTML = '';
+			const count = Math.min(22, Math.max(12, Math.floor(window.innerWidth / 70)));
+			for (let i = 0; i < count; i++) {
+				const h = document.createElement('div');
+				h.className = 'heart';
+				const left = Math.random() * 100;
+				const dur = 6 + Math.random() * 7;
+				const delay = -Math.random() * dur;
+				const size = 10 + Math.random() * 16;
+				h.style.left = left + 'vw';
+				h.style.animationDuration = dur + 's';
+				h.style.animationDelay = delay + 's';
+				h.style.width = size + 'px';
+				h.style.height = size + 'px';
+				const a = 0.18 + Math.random() * 0.20;
+				h.style.background = `rgba(255, 77, 121, ${a})`;
+				bgHearts.appendChild(h);
+			}
+		}
+		makeBgHearts();
+		window.addEventListener('resize', makeBgHearts);
+
+		// Success "page" (screen swap)
+		const mainScreen = document.getElementById('mainScreen');
+		const successScreen = document.getElementById('successScreen');
+		const yesBtn = document.getElementById('yesBtn');
+		const confetti = document.getElementById('confetti');
+
+		function launchConfetti() {
+			confetti.style.display = 'block';
+			confetti.innerHTML = '';
+			const colors = ['#ff4d79', '#ff7aa2', '#ffd1dc', '#ffffff', '#ffb3c6', '#ff2f62'];
+			const pieces = 120;
+
+			for (let i = 0; i < pieces; i++) {
+				const p = document.createElement('i');
+				p.style.left = (Math.random() * 100) + 'vw';
+				p.style.width = (6 + Math.random() * 8) + 'px';
+				p.style.height = (10 + Math.random() * 14) + 'px';
+				p.style.background = colors[Math.floor(Math.random() * colors.length)];
+				p.style.animationDuration = (1.4 + Math.random() * 1.7) + 's';
+				p.style.animationDelay = (Math.random() * 0.35) + 's';
+				confetti.appendChild(p);
+			}
+			setTimeout(() => {
+				confetti.style.display = 'none';
+				confetti.innerHTML = '';
+			}, 2600);
+		}
+
+		function goToSuccessPage(){
+			mainScreen.style.display = 'none';
+			successScreen.style.display = 'flex';
+			launchConfetti();
+			history.replaceState(null, '', location.pathname + location.search + '#success');
+		}
+
+		yesBtn.addEventListener('click', goToSuccessPage);
+		yesBtn.addEventListener('touchend', (e) => { e.preventDefault(); goToSuccessPage(); }, { passive:false });
+
+		if (location.hash === '#success') {
+			mainScreen.style.display = 'none';
+			successScreen.style.display = 'flex';
+			launchConfetti();
+		}
+
+		// Evasive NO button
+		const noBtn = document.getElementById('noBtn');
+		function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+		function moveNoButton(){
+			const rect = noBtn.getBoundingClientRect();
+			const pad = 10;
+
+			const maxLeft = Math.max(pad, window.innerWidth - rect.width - pad);
+			const maxTop  = Math.max(pad, window.innerHeight - rect.height - pad);
+
+			let newLeft, newTop, tries = 0;
+			do {
+				newLeft = pad + Math.random() * (maxLeft - pad);
+				newTop  = pad + Math.random() * (maxTop - pad);
+				tries++;
+			} while (tries < 8 && Math.abs(newLeft - rect.left) < 40 && Math.abs(newTop - rect.top) < 40);
+
+			noBtn.classList.add('moving');
+			noBtn.style.left = `${clamp(newLeft, pad, maxLeft)}px`;
+			noBtn.style.top  = `${clamp(newTop, pad, maxTop)}px`;
+			noBtn.style.transform = 'translate(0, 0)';
+
+			setTimeout(() => noBtn.classList.remove('moving'), 130);
+		}
+
+		// Desktop: hover/near
+		noBtn.addEventListener('mouseenter', (e) => { e.preventDefault(); moveNoButton(); });
+
+		document.addEventListener('mousemove', (e) => {
+			const r = noBtn.getBoundingClientRect();
+			const cx = r.left + r.width / 2;
+			const cy = r.top + r.height / 2;
+			if (Math.hypot(e.clientX - cx, e.clientY - cy) < 120) moveNoButton();
+		}, { passive:true });
+
+		// Mobile: tap moves instantly and never stays put
+		noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); moveNoButton(); }, { passive:false });
+
+		// Click safety: even if clicked, do nothing except move again
+		noBtn.addEventListener('click', (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			moveNoButton();
+			return false;
+		});
+
+		window.addEventListener('resize', moveNoButton);
+		setTimeout(moveNoButton, 350);
+	</script>
+</body>
+</html>
